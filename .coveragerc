@@ -1,0 +1,16 @@
+[run]
+branch = True
+source =
+    auth_app
+    video_app
+    core
+omit =
+    */migrations/*
+    */tests/*
+    */tests.py
+    manage.py
+
+[report]
+show_missing = True
+skip_covered = False
+precision = 2
