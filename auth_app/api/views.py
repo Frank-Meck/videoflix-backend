@@ -1,0 +1,28 @@
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from auth_app.utils import (
+    build_activation_url,
+    generate_activation_token,
+    send_activation_email,
+)
+from .serializers import RegistrationSerializer
+
+
+class RegistrationView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = RegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        token = generate_activation_token(user)
+        activation_url = build_activation_url(user, token)
+        send_activation_email(user, activation_url)
+        response_data = {
+            "user": {"id": user.id, "email": user.email},
+            "token": token,
+        }
+        return Response(response_data, status=status.HTTP_201_CREATED)

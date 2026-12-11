@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm your email</title>
+</head>
+<body style="margin: 0; padding: 20px; font-family: Arial, sans-serif; color: #444444; background-color: #ffffff;">
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+            <td align="center">
+
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0"
+                    style="max-width: 600px; width: 100%;">
+
+                    <tr>
+                        <td align="center" style="padding: 25px 0 35px;">
+                            <h1 style="margin: 0; color: #6900ff; font-size: 34px; font-weight: bold;">
+                                &#9655; VIDEOFLIX
+                            </h1>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="font-size: 18px; line-height: 1.6;">
+
+                            <p>Dear {{ user.email }},</p>
+
+                            <p>
+                                Thank you for registering with
+                                <span style="color: #1929e8;">Videoflix</span>.
+                                To complete your registration and verify
+                                your email address, please click the link below:
+                            </p>
+
+                            <p style="padding: 15px 0;">
+                                <a href="{{ activation_url }}"
+                                   style="display: inline-block; padding: 17px 32px;
+                                   background-color: #1929e8; color: #ffffff;
+                                   text-decoration: none; font-weight: bold;
+                                   font-size: 20px; border-radius: 35px;">
+                                    Activate account
+                                </a>
+                            </p>
+
+                            <p>
+                                If you did not create an account with us,
+                                please disregard this email.
+                            </p>
+
+                            <p>Best regards,</p>
+
+                            <p>Your Videoflix Team.</p>
+
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>
