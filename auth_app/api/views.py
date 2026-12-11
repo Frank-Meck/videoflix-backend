@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from auth_app.utils import (
+    activate_user,
     build_activation_url,
     generate_activation_token,
     send_activation_email,
@@ -26,3 +27,20 @@ class RegistrationView(APIView):
             "token": token,
         }
         return Response(response_data, status=status.HTTP_201_CREATED)
+
+class AccountActivationView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, uidb64, token):
+        user = activate_user(uidb64, token)
+
+        if user is None:
+            return Response(
+                {"message": "Activation failed."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(
+            {"message": "Account successfully activated."},
+            status=status.HTTP_200_OK,
+        )

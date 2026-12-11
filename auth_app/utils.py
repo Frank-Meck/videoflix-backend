@@ -1,11 +1,15 @@
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import (
+    urlsafe_base64_decode,
+    urlsafe_base64_encode,
+)
 
 
 class ActivationTokenGenerator(PasswordResetTokenGenerator):
@@ -26,6 +30,24 @@ def generate_activation_token(user):
     return activation_token_generator.make_token(user)
 
 
+def get_inactive_user(uidb64):
+    user_model = get_user_model()
+    try:
+        user_id = force_str(urlsafe_base64_decode(uidb64))
+        return user_model.objects.get(pk=user_id, is_active=False)
+    except (TypeError, ValueError, OverflowError, user_model.DoesNotExist):
+        return None
+
+
+def activate_user(uidb64, token):
+    user = get_inactive_user(uidb64)
+    if user is None or not activation_token_generator.check_token(user, token):
+        return None
+    user.is_active = True
+    user.save(update_fields=["is_active"])
+    return user
+
+
 def build_activation_url(user, token):
     uid = encode_user_id(user)
     query = urlencode({"uid": uid, "token": token})
@@ -37,10 +59,19 @@ def render_activation_email(template_name, context):
     return render_to_string(template_name, context)
 
 
+def render_activation_bodies(context):
+    text_body = render_activation_email(
+        "auth_app/emails/activation_email.txt", context
+    )
+    html_body = render_activation_email(
+        "auth_app/emails/activation_email.html", context
+    )
+    return text_body, html_body
+
+
 def build_activation_email(user, activation_url):
     context = {"user": user, "activation_url": activation_url}
-    text_body = render_activation_email("auth_app/emails/activation_email.txt", context)
-    html_body = render_activation_email("auth_app/emails/activation_email.html", context)
+    text_body, html_body = render_activation_bodies(context)
     email = EmailMultiAlternatives(
         "Activate your Videoflix account",
         text_body,
