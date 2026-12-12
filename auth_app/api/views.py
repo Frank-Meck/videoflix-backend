@@ -58,9 +58,7 @@ class LogoutView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        serializer = LogoutSerializer(
-            data={"refresh_token": request.COOKIES.get("refresh_token")}
-        )
+        serializer = LogoutSerializer(data=request.COOKIES)
         serializer.is_valid(raise_exception=True)
         refresh = serializer.validated_data["refresh"]
         refresh.blacklist()
