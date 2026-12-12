@@ -10,12 +10,15 @@ from auth_app.utils import (
     clear_auth_cookies,
     generate_activation_token,
     send_activation_email,
+    set_access_token_cookie,
     set_auth_cookies,
 )
+
 from .serializers import (
     LoginSerializer,
     LogoutSerializer,
     RegistrationSerializer,
+    TokenRefreshSerializer,
 )
 
 
@@ -67,6 +70,25 @@ class LogoutView(APIView):
             status=status.HTTP_200_OK,
         )
         clear_auth_cookies(response)
+        return response
+
+
+class TokenRefreshView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = TokenRefreshSerializer(data=request.COOKIES)
+        if not serializer.is_valid():
+            return Response(
+                serializer.errors,
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        refresh = serializer.validated_data["refresh"]
+        response = Response(
+            {"message": "Token refreshed."},
+            status=status.HTTP_200_OK,
+        )
+        set_access_token_cookie(response, refresh)
         return response
 
 

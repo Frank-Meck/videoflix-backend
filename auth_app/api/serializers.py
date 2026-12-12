@@ -13,6 +13,7 @@ User = get_user_model()
 GENERIC_REGISTRATION_ERROR = "Please check your input and try again."
 GENERIC_LOGIN_ERROR = "Invalid email or password."
 GENERIC_LOGOUT_ERROR = "Invalid or missing refresh token."
+GENERIC_REFRESH_ERROR = "Invalid or missing refresh token."
 
 class RegistrationSerializer(serializers.Serializer):
 
@@ -76,4 +77,24 @@ class LogoutSerializer(serializers.Serializer):
             attrs["refresh"] = RefreshToken(token)
         except TokenError as error:
             raise serializers.ValidationError(GENERIC_LOGOUT_ERROR) from error
+        return attrs
+
+
+class TokenRefreshSerializer(serializers.Serializer):
+
+    refresh_token = serializers.CharField(
+        write_only=True,
+        required=False,
+    )
+
+    def validate(self, attrs):
+        token = attrs.get("refresh_token")
+        if not token:
+            raise serializers.ValidationError(GENERIC_REFRESH_ERROR)
+        try:
+            attrs["refresh"] = RefreshToken(token)
+        except TokenError as error:
+            raise serializers.ValidationError(
+                GENERIC_REFRESH_ERROR
+            ) from error
         return attrs

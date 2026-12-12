@@ -112,6 +112,13 @@ def set_auth_cookies(response, refresh):
         api_settings.REFRESH_TOKEN_LIFETIME,
     )
 
+def set_access_token_cookie(response, refresh):
+    set_auth_cookie(
+        response,
+        "access_token",
+        refresh.access_token,
+        api_settings.ACCESS_TOKEN_LIFETIME,
+    )
 
 def clear_auth_cookies(response):
     for name in ("access_token", "refresh_token"):

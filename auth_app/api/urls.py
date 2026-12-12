@@ -5,8 +5,8 @@ from .views import (
     LoginView,
     LogoutView,
     RegistrationView,
+    TokenRefreshView,
 )
-
 
 urlpatterns = [
     path("register/", RegistrationView.as_view(), name="register"),
@@ -17,4 +17,9 @@ urlpatterns = [
         name="activate",
     ),
     path("logout/", LogoutView.as_view(), name="logout"),
+    path(
+    "token/refresh/",
+    TokenRefreshView.as_view(),
+    name="token_refresh",
+),
 ]
