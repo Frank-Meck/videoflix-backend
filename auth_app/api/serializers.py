@@ -1,4 +1,8 @@
-from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    password_validation,
+)
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -6,6 +10,7 @@ from rest_framework import serializers
 User = get_user_model()
 
 GENERIC_REGISTRATION_ERROR = "Please check your input and try again."
+GENERIC_LOGIN_ERROR = "Invalid email or password."
 
 
 class RegistrationSerializer(serializers.Serializer):
@@ -36,3 +41,21 @@ class RegistrationSerializer(serializers.Serializer):
         validated_data.pop("confirmed_password")
         validated_data["is_active"] = False
         return User.objects.create_user(**validated_data)
+
+
+class LoginSerializer(serializers.Serializer):
+
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        email = attrs["email"].strip().lower()
+        user = authenticate(
+            request=self.context.get("request"),
+            email=email,
+            password=attrs["password"],
+        )
+        if user is None:
+            raise serializers.ValidationError(GENERIC_LOGIN_ERROR)
+        attrs["user"] = user
+        return attrs

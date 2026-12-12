@@ -1,10 +1,11 @@
 from django.urls import path
 
-from .views import AccountActivationView, RegistrationView
+from .views import AccountActivationView, LoginView, RegistrationView
 
 
 urlpatterns = [
     path("register/", RegistrationView.as_view(), name="register"),
+    path("login/", LoginView.as_view(), name="login"),
     path(
         "activate/<str:uidb64>/<str:token>/",
         AccountActivationView.as_view(),

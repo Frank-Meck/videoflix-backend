@@ -10,6 +10,7 @@ from django.utils.http import (
     urlsafe_base64_decode,
     urlsafe_base64_encode,
 )
+from rest_framework_simplejwt.settings import api_settings
 
 
 class ActivationTokenGenerator(PasswordResetTokenGenerator):
@@ -84,3 +85,29 @@ def build_activation_email(user, activation_url):
 
 def send_activation_email(user, activation_url):
     build_activation_email(user, activation_url).send()
+
+
+def set_auth_cookie(response, name, token, lifetime):
+    response.set_cookie(
+        name,
+        str(token),
+        max_age=int(lifetime.total_seconds()),
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Lax" if settings.DEBUG else "None",
+    )
+
+
+def set_auth_cookies(response, refresh):
+    set_auth_cookie(
+        response,
+        "access_token",
+        refresh.access_token,
+        api_settings.ACCESS_TOKEN_LIFETIME,
+    )
+    set_auth_cookie(
+        response,
+        "refresh_token",
+        refresh,
+        api_settings.REFRESH_TOKEN_LIFETIME,
+    )

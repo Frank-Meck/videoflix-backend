@@ -2,14 +2,16 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from auth_app.utils import (
     activate_user,
     build_activation_url,
     generate_activation_token,
     send_activation_email,
+    set_auth_cookies,
 )
-from .serializers import RegistrationSerializer
+from .serializers import LoginSerializer, RegistrationSerializer
 
 
 class RegistrationView(APIView):
@@ -27,6 +29,25 @@ class RegistrationView(APIView):
             "token": token,
         }
         return Response(response_data, status=status.HTTP_201_CREATED)
+
+
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LoginSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        refresh = RefreshToken.for_user(serializer.validated_data["user"])
+        response = Response(
+            {"message": "Login successful."},
+            status=status.HTTP_200_OK,
+        )
+        set_auth_cookies(response, refresh)
+        return response
+
 
 class AccountActivationView(APIView):
     permission_classes = [AllowAny]
