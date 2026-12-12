@@ -4,6 +4,7 @@ from .views import (
     AccountActivationView,
     LoginView,
     LogoutView,
+    PasswordResetView,
     RegistrationView,
     TokenRefreshView,
 )
@@ -21,5 +22,10 @@ urlpatterns = [
     "token/refresh/",
     TokenRefreshView.as_view(),
     name="token_refresh",
-),
+    ),
+    path(
+    "password_reset/",
+    PasswordResetView.as_view(),
+    name="password_reset",
+    ),
 ]

@@ -10,6 +10,7 @@ from auth_app.utils import (
     clear_auth_cookies,
     generate_activation_token,
     send_activation_email,
+    send_password_reset_for_email,
     set_access_token_cookie,
     set_auth_cookies,
 )
@@ -17,9 +18,29 @@ from auth_app.utils import (
 from .serializers import (
     LoginSerializer,
     LogoutSerializer,
+    PasswordResetRequestSerializer,
     RegistrationSerializer,
     TokenRefreshSerializer,
 )
+
+
+class PasswordResetView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        send_password_reset_for_email(email)
+        return Response(
+            {
+                "detail": (
+                    "If an account exists, password reset "
+                    "instructions have been sent."
+                )
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class RegistrationView(APIView):

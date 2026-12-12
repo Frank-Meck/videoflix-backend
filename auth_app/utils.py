@@ -2,7 +2,10 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.contrib.auth.tokens import (
+    PasswordResetTokenGenerator,
+    default_token_generator,
+)
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes, force_str
@@ -112,6 +115,7 @@ def set_auth_cookies(response, refresh):
         api_settings.REFRESH_TOKEN_LIFETIME,
     )
 
+
 def set_access_token_cookie(response, refresh):
     set_auth_cookie(
         response,
@@ -119,6 +123,7 @@ def set_access_token_cookie(response, refresh):
         refresh.access_token,
         api_settings.ACCESS_TOKEN_LIFETIME,
     )
+
 
 def clear_auth_cookies(response):
     for name in ("access_token", "refresh_token"):
@@ -130,3 +135,45 @@ def clear_auth_cookies(response):
             secure=not settings.DEBUG,
             samesite="Lax" if settings.DEBUG else "None",
         )
+
+
+def get_active_user_by_email(email):
+    user_model = get_user_model()
+    return user_model.objects.filter(
+        email__iexact=email,
+        is_active=True,
+    ).first()
+
+
+def build_password_reset_url(user, token):
+    uid = encode_user_id(user)
+    query = urlencode({"uid": uid, "token": token})
+    frontend = getattr(settings, "FRONTEND_URL", "http://127.0.0.1:5500")
+    return f"{frontend.rstrip('/')}/pages/auth/confirm_password.html?{query}"
+
+
+def build_password_reset_email(user, reset_url):
+    body = (
+        "You requested a password reset for your Videoflix account.\n\n"
+        f"Reset your password using this link:\n{reset_url}\n\n"
+        "If you did not request this, you can ignore this email."
+    )
+    return EmailMultiAlternatives(
+        "Reset your Videoflix password",
+        body,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+    )
+
+
+def send_password_reset_email(user, reset_url):
+    build_password_reset_email(user, reset_url).send()
+
+
+def send_password_reset_for_email(email):
+    user = get_active_user_by_email(email)
+    if user is None:
+        return
+    token = default_token_generator.make_token(user)
+    reset_url = build_password_reset_url(user, token)
+    send_password_reset_email(user, reset_url)

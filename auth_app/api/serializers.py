@@ -8,12 +8,14 @@ from rest_framework import serializers
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+
 User = get_user_model()
 
 GENERIC_REGISTRATION_ERROR = "Please check your input and try again."
 GENERIC_LOGIN_ERROR = "Invalid email or password."
 GENERIC_LOGOUT_ERROR = "Invalid or missing refresh token."
 GENERIC_REFRESH_ERROR = "Invalid or missing refresh token."
+
 
 class RegistrationSerializer(serializers.Serializer):
 
@@ -62,6 +64,7 @@ class LoginSerializer(serializers.Serializer):
         attrs["user"] = user
         return attrs
 
+
 class LogoutSerializer(serializers.Serializer):
 
     refresh_token = serializers.CharField(
@@ -98,3 +101,11 @@ class TokenRefreshSerializer(serializers.Serializer):
                 GENERIC_REFRESH_ERROR
             ) from error
         return attrs
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        return value.strip().lower()
