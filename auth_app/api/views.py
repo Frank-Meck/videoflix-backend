@@ -7,11 +7,16 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from auth_app.utils import (
     activate_user,
     build_activation_url,
+    clear_auth_cookies,
     generate_activation_token,
     send_activation_email,
     set_auth_cookies,
 )
-from .serializers import LoginSerializer, RegistrationSerializer
+from .serializers import (
+    LoginSerializer,
+    LogoutSerializer,
+    RegistrationSerializer,
+)
 
 
 class RegistrationView(APIView):
@@ -46,6 +51,24 @@ class LoginView(APIView):
             status=status.HTTP_200_OK,
         )
         set_auth_cookies(response, refresh)
+        return response
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LogoutSerializer(
+            data={"refresh_token": request.COOKIES.get("refresh_token")}
+        )
+        serializer.is_valid(raise_exception=True)
+        refresh = serializer.validated_data["refresh"]
+        refresh.blacklist()
+        response = Response(
+            {"message": "Logout successful."},
+            status=status.HTTP_200_OK,
+        )
+        clear_auth_cookies(response)
         return response
 
 

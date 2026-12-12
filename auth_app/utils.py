@@ -111,3 +111,15 @@ def set_auth_cookies(response, refresh):
         refresh,
         api_settings.REFRESH_TOKEN_LIFETIME,
     )
+
+
+def clear_auth_cookies(response):
+    for name in ("access_token", "refresh_token"):
+        response.set_cookie(
+            name,
+            "",
+            max_age=0,
+            httponly=True,
+            secure=not settings.DEBUG,
+            samesite="Lax" if settings.DEBUG else "None",
+        )

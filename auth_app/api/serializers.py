@@ -5,13 +5,14 @@ from django.contrib.auth import (
 )
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
-
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
 
 GENERIC_REGISTRATION_ERROR = "Please check your input and try again."
 GENERIC_LOGIN_ERROR = "Invalid email or password."
-
+GENERIC_LOGOUT_ERROR = "Invalid or missing refresh token."
 
 class RegistrationSerializer(serializers.Serializer):
 
@@ -58,4 +59,21 @@ class LoginSerializer(serializers.Serializer):
         if user is None:
             raise serializers.ValidationError(GENERIC_LOGIN_ERROR)
         attrs["user"] = user
+        return attrs
+
+class LogoutSerializer(serializers.Serializer):
+
+    refresh_token = serializers.CharField(
+        write_only=True,
+        required=False,
+    )
+
+    def validate(self, attrs):
+        token = attrs.get("refresh_token")
+        if not token:
+            raise serializers.ValidationError(GENERIC_LOGOUT_ERROR)
+        try:
+            attrs["refresh"] = RefreshToken(token)
+        except TokenError as error:
+            raise serializers.ValidationError(GENERIC_LOGOUT_ERROR) from error
         return attrs
