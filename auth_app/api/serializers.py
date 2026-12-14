@@ -109,3 +109,36 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         return value.strip().lower()
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+
+    new_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+    confirm_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    def validate(self, attrs):
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError(
+                "Passwords do not match."
+            )
+        user = self.context["user"]
+        try:
+            password_validation.validate_password(
+                attrs["new_password"], user
+            )
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(
+                {"new_password": error.messages}
+            ) from error
+        return attrs
+
+    def create(self, validated_data):
+        user = self.context["user"]
+        user.set_password(validated_data["new_password"])
+        user.save(update_fields=["password"])
+        return user

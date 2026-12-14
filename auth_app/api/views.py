@@ -1,3 +1,4 @@
+from django.contrib.auth.tokens import default_token_generator
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -9,6 +10,7 @@ from auth_app.utils import (
     build_activation_url,
     clear_auth_cookies,
     generate_activation_token,
+    get_active_user,
     send_activation_email,
     send_password_reset_for_email,
     set_access_token_cookie,
@@ -18,10 +20,19 @@ from auth_app.utils import (
 from .serializers import (
     LoginSerializer,
     LogoutSerializer,
+    PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     RegistrationSerializer,
     TokenRefreshSerializer,
 )
+
+
+INVALID_PASSWORD_RESET_RESPONSE = {
+    "detail": "Invalid or expired reset link."
+}
+PASSWORD_RESET_SUCCESS_RESPONSE = {
+    "detail": "Password successfully reset."
+}
 
 
 class PasswordResetView(APIView):
@@ -39,6 +50,27 @@ class PasswordResetView(APIView):
                     "instructions have been sent."
                 )
             },
+            status=status.HTTP_200_OK,
+        )
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request, uidb64, token):
+        user = get_active_user(uidb64)
+        if user is None or not default_token_generator.check_token(user, token):
+            return Response(
+                INVALID_PASSWORD_RESET_RESPONSE,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        serializer = PasswordResetConfirmSerializer(
+            data=request.data, context={"user": user}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(
+            PASSWORD_RESET_SUCCESS_RESPONSE,
             status=status.HTTP_200_OK,
         )
 

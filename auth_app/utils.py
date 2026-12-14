@@ -177,3 +177,11 @@ def send_password_reset_for_email(email):
     token = default_token_generator.make_token(user)
     reset_url = build_password_reset_url(user, token)
     send_password_reset_email(user, reset_url)
+
+def get_active_user(uidb64):
+    user_model = get_user_model()
+    try:
+        user_id = force_str(urlsafe_base64_decode(uidb64))
+        return user_model.objects.get(pk=user_id, is_active=True)
+    except (TypeError, ValueError, OverflowError, user_model.DoesNotExist):
+        return None
