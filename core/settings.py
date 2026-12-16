@@ -216,3 +216,12 @@ DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',
     'Videoflix <noreply@videoflix.local>'
 )
+
+# ---------------------------------------------------------
+# Frontend
+# ---------------------------------------------------------
+
+FRONTEND_URL = os.getenv(
+    'FRONTEND_URL',
+    'http://127.0.0.1:5500',
+).rstrip('/')
