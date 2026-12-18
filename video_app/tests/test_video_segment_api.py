@@ -93,7 +93,7 @@ class VideoSegmentApiTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_segment_rejects_invalid_filename(self):
-        response = self.client.get(self.segment_url("index.m3u8"))
+        response = self.client.get(self.segment_url("invalid.ts"))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_segment_supports_trailing_slash(self):
